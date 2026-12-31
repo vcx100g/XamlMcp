@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -22,7 +23,7 @@ internal sealed class McpHostRunner(string version) : ICommandHandler
             DriverHostFactory.ParseFileRoots(args));
         var androidOptions = AndroidServerOptions.Parse(args);
 
-        var builder = Host.CreateApplicationBuilder(args);
+        var builder = CreateBuilder(args);
         builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
         builder.Services.AddSingleton<IDriverHost>(driverHost);
         builder.Services.AddSingleton<AgentSession>(_ =>
@@ -55,5 +56,20 @@ internal sealed class McpHostRunner(string version) : ICommandHandler
 
         await builder.Build().RunAsync(cancellationToken).ConfigureAwait(false);
         return ExitCodes.Success;
+    }
+
+    /// <summary>
+    /// The default host with configuration reload off. Reload watches the whole tree under the working directory,
+    /// which an MCP client sets to the user's workspace: every build there then costs CPU in every idle server.
+    /// </summary>
+    internal static HostApplicationBuilder CreateBuilder(string[] args)
+    {
+        var configuration = new ConfigurationManager();
+        configuration.AddInMemoryCollection([new("hostBuilder:reloadConfigOnChange", "false")]);
+        return Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            Args = args,
+            Configuration = configuration,
+        });
     }
 }
