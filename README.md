@@ -1,5 +1,16 @@
 # XamlMcp
 
+> **This is a fork of [trrahul/XamlMcp](https://github.com/trrahul/XamlMcp).** It has one change: the
+> server no longer watches every file under its working directory. An idle server started in a busy
+> workspace used 22 s of CPU in 30 s under heavy file traffic; with the change it used 0.02 s.
+> The NuGet packages below are the original ones, without this change. To use the fork, build the tool:
+>
+> ```
+> dotnet restore src/XamlMcp.Driver
+> dotnet pack src/XamlMcp.Server -c Release -p:Version=1.0.1-gcs.1 -o artifacts-gcs
+> dotnet tool install XamlMcp.Server --version 1.0.1-gcs.1 --tool-path <folder> --source <full path of artifacts-gcs>
+> ```
+
 <!-- mcp-name: io.github.trrahul/xamlmcp -->
 
 [XamlMcp](https://www.rahultr.dev/xamlmcp/) is an open-source XAML MCP server and AI inspection

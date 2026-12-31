@@ -2,6 +2,13 @@
 
 This file records notable user-facing changes to XamlMcp.
 
+## [Unreleased]
+
+### Fixed
+
+- The server no longer watches every file under its working directory. An idle server started in a
+  busy workspace used most of a CPU core while builds ran there.
+
 ## [1.0.0] - 2026-12-05
 
 First stable release. It contains the same functionality as `1.0.0-preview.3`.
